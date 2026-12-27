@@ -525,7 +525,7 @@
           }
         ]
       },
-playroom: {
+      playroom: {
         en: '1F PLAYROOM / MUSIC, SNS & GAMES',
         jp: '遊戯室（オリジナル楽曲・SNS・自作ゲーム）',
         color: '#a855f7',
@@ -560,6 +560,7 @@ playroom: {
           }
         ]
       }
+    };
 
     // ==========================================
     // 2. Three.js モダンホラー館の構築
@@ -1341,7 +1342,6 @@ playroom: {
       drawerTitleJp.textContent = data.jp;
       drawerTitleEn.textContent = data.en;
 
-      // ポータルボタン（movie.html等へのメイン入口）
       if (data.portal) {
         drawerPortal.innerHTML = `
           <a href="${data.portal.href}" class="primary-portal-btn">
@@ -1356,7 +1356,6 @@ playroom: {
         drawerPortal.innerHTML = '';
       }
 
-      // カードリスト描画
       drawerList.innerHTML = data.items.map(item => {
         const tagOpen = item.href
           ? `<a href="${item.href}" ${item.external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="item-card">`
