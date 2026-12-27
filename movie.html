@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FILM ARCHIVE | BanaCoreApe.Co.Ltd.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@1,600&family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #050507;
+      --bg-surface: #0e1017;
+      --bg-card: rgba(18, 21, 30, 0.85);
+      --text-main: #eceef2;
+      --text-sub: #cbd5e1;
+      --text-dim: #8a8f9d;
+      --accent-cinema: #38bdf8;
+      --accent-top: #ef4444;
+      --accent-gold: #f59e0b;
+      --border: rgba(255, 255, 255, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      background-image: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 55%);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      line-height: 1.75;
+      min-height: 100dvh;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 上部スティッキーヘッダー */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(5, 5, 7, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      transition: background 0.2s ease;
+    }
+
+    .back-link:active {
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .header-title-wrap {
+      text-align: right;
+    }
+
+    .header-kicker {
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      color: var(--accent-cinema);
+    }
+
+    .header-title {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    /* メインコンテナ */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 16px 0;
+    }
+
+    /* 評価基準アコーディオン */
+    .legend-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .legend-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      padding: 11px 16px;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .legend-content {
+      display: none;
+      padding: 0 16px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .legend-content.open {
+      display: block;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+      margin-top: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-dim);
+    }
+
+    .legend-mark {
+      font-weight: 700;
+      min-width: 56px;
+      color: var(--text-main);
+    }
+
+    .legend-mark.top-star {
+      color: var(--accent-top);
+      font-size: 0.95rem;
+    }
+
+    /* 検索＆フィルターコントロール */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.25s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-cinema);
+    }
+
+    .sort-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 10px;
+      color: var(--text-sub);
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-cinema);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .chip[data-filter="top"].active {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--accent-top);
+      color: #fca5a5;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    /* 映画論評カードリスト */
+    .movie-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .movie-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.25s ease;
+    }
+
+    .movie-card.expanded {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .card-header {
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-header:active {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .entry-id {
+      font-family: 'Cinzel', serif;
+      color: var(--text-dim);
+      font-size: 0.7rem;
+    }
+
+    .rating-badge {
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.74rem;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .rating-badge.top-star {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .rating-badge.bad {
+      background: rgba(148, 163, 184, 0.1);
+      color: #94a3b8;
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .watch-tag {
+      color: var(--text-dim);
+      font-size: 0.7rem;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .movie-title {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .toggle-icon {
+      color: var(--accent-cinema);
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      margin-top: 3px;
+      transition: transform 0.25s ease;
+    }
+
+    .movie-card.expanded .toggle-icon {
+      transform: rotate(180deg);
+    }
+
+    /* 論評本文エリア */
+    .card-body {
+      display: none;
+      padding: 16px 18px 22px;
+      border-top: 1px solid var(--border);
+      background: rgba(8, 10, 15, 0.65);
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      line-height: 1.9;
+      word-break: break-word;
+    }
+
+    .movie-card.expanded .card-body {
+      display: block;
+    }
+
+    .card-body p {
+      margin-bottom: 1em;
+    }
+
+    .card-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.8rem;
+    }
+
+    .card-body th,
+    .card-body td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .card-body th {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--accent-cinema);
+    }
+
+    /* トップへ戻るフローティングボタン */
+    .scroll-top-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 25;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 18, 26, 0.9);
+      border: 1px solid var(--accent-cinema);
+      color: var(--accent-cinema);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+    }
+
+    .scroll-top-btn.show {
+      display: flex;
+    }
+
+    .loading-msg {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="back-link">← 館へ戻る</a>
+      <div class="header-title-wrap">
+        <p class="header-kicker">2F THEATER ARCHIVE</p>
+        <h1 class="header-title">映写室・映画論評目録</h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 評価基準の凡例 -->
+    <div class="legend-box">
+      <button class="legend-toggle" id="legendToggle" type="button">
+        <span>評価基準・記号の見方（★最優秀 〜 視聴禁止）</span>
+        <span id="legendArrow">▼</span>
+      </button>
+      <div class="legend-content" id="legendContent">
+        <div class="legend-grid">
+          <div class="legend-item"><span class="legend-mark top-star">★</span><span>最優秀</span></div>
+          <div class="legend-item"><span class="legend-mark">★★★</span><span>優秀</span></div>
+          <div class="legend-item"><span class="legend-mark">★★</span><span>佳作</span></div>
+          <div class="legend-item"><span class="legend-mark">★</span><span>観る価値がないという事もない</span></div>
+          <div class="legend-item"><span class="legend-mark">価値無</span><span>映画として価値が無い作品</span></div>
+          <div class="legend-item"><span class="legend-mark">視聴禁止</span><span>観ると損した気分になる作品</span></div>
+          <div class="legend-item"><span class="legend-mark">－</span><span>革新的または声明を感じる</span></div>
+          <div class="legend-item"><span class="legend-mark">＋</span><span>推薦できる作品</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 検索・並び替え・絞り込み -->
+    <section class="controls" aria-label="検索と絞り込み">
+      <div class="search-row">
+        <input type="search" id="searchInput" class="search-input" placeholder="作品名・監督・キーワードで検索..." />
+        <select id="sortSelect" class="sort-select" aria-label="並び順">
+          <option value="desc">新しい順</option>
+          <option value="asc">連載順 (e01〜)</option>
+          <option value="rank">高評価順</option>
+        </select>
+      </div>
+
+      <div class="filter-chips" id="filterChips">
+        <button class="chip active" data-filter="all">すべて</button>
+        <button class="chip" data-filter="top">★ 最優秀</button>
+        <button class="chip" data-filter="3">★★★</button>
+        <button class="chip" data-filter="2">★★</button>
+        <button class="chip" data-filter="1">★</button>
+        <button class="chip" data-filter="bad">価値無・視聴禁止</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="countText">読み込み中...</span>
+      <span>タップで論評を開閉</span>
+    </div>
+
+    <div class="movie-list" id="movieList">
+      <div class="loading-msg">映写室のフィルムを読み込んでいます...</div>
+    </div>
+  </main>
+
+  <button class="scroll-top-btn" id="scrollTopBtn" aria-label="一番上へ戻る">↑</button>
+
+  <script>
+    let allMovies = [];
+    let currentFilter = 'all';
+    let currentQuery = '';
+    let currentSort = 'desc';
+
+    const movieListEl = document.getElementById('movieList');
+    const countTextEl = document.getElementById('countText');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const filterChips = document.querySelectorAll('.chip');
+
+    // 評価凡例の開閉
+    const legendToggle = document.getElementById('legendToggle');
+    const legendContent = document.getElementById('legendContent');
+    const legendArrow = document.getElementById('legendArrow');
+    legendToggle.addEventListener('click', () => {
+      const isOpen = legendContent.classList.toggle('open');
+      legendArrow.textContent = isOpen ? '▲' : '▼';
+    });
+
+    // 評価スコア算出（並び替え用）
+    function getRatingScore(m) {
+      if (m.isTopStar) return 100;
+      if (m.rating.startsWith('★★★')) return 80 + (m.rating.includes('＋') ? 5 : 0);
+      if (m.rating.startsWith('★★')) return 60 + (m.rating.includes('＋') ? 5 : 0);
+      if (m.rating.startsWith('★')) return 40 + (m.rating.includes('＋') ? 5 : 0);
+      if (m.rating === '価値無') return 10;
+      if (m.rating === '視聴禁止') return 0;
+      return 20;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderMovies(targetHashId = null) {
+      const q = currentQuery.toLowerCase().trim();
+
+      let filtered = allMovies.filter(m => {
+        // 評価フィルター
+        if (currentFilter === 'top' && !m.isTopStar) return false;
+        if (currentFilter === '3' && (m.isTopStar || !m.rating.startsWith('★★★'))) return false;
+        if (currentFilter === '2' && (m.isTopStar || !m.rating.startsWith('★★') || m.rating.startsWith('★★★'))) return false;
+        if (currentFilter === '1' && (m.isTopStar || !m.rating.startsWith('★') || m.rating.startsWith('★★'))) return false;
+        if (currentFilter === 'bad' && m.rating !== '価値無' && m.rating !== '視聴禁止') return false;
+
+        // キーワード検索（タイトル＋本文テキスト）
+        if (q) {
+          const plainBody = m.contentHtml.replace(/<[^>]+>/g, '');
+          const haystack = `${m.title} ${m.id} ${m.watchType} ${plainBody}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // ソート
+      if (currentSort === 'desc') {
+        filtered.sort((a, b) => b.index - a.index);
+      } else if (currentSort === 'asc') {
+        filtered.sort((a, b) => a.index - b.index);
+      } else if (currentSort === 'rank') {
+        filtered.sort((a, b) => getRatingScore(b) - getRatingScore(a) || b.index - a.index);
+      }
+
+      countTextEl.textContent = `全 ${allMovies.length} 本中 ${filtered.length} 本を表示`;
+
+      if (filtered.length === 0) {
+        movieListEl.innerHTML = '<div class="loading-msg">条件に一致する映画論評が見つかりませんでした。</div>';
+        return;
+      }
+
+      movieListEl.innerHTML = filtered.map(m => {
+        const badgeClass = m.isTopStar
+          ? 'rating-badge top-star'
+          : (m.rating === '価値無' || m.rating === '視聴禁止')
+            ? 'rating-badge bad'
+            : 'rating-badge';
+
+        const shouldExpand = targetHashId && m.id === targetHashId;
+
+        return `
+          <article class="movie-card ${shouldExpand ? 'expanded' : ''}" id="card-${m.index}" data-id="${escapeHtml(m.id)}">
+            <div class="card-header" onclick="toggleCard(this.parentElement)">
+              <div class="card-meta-row">
+                <div class="meta-left">
+                  <span class="entry-id">#${escapeHtml(m.id)}</span>
+                  <span class="${badgeClass}">${escapeHtml(m.rating || '--')}</span>
+                </div>
+                <span class="watch-tag">${escapeHtml(m.watchType)}</span>
+              </div>
+              <div class="card-title-row">
+                <h2 class="movie-title">${escapeHtml(m.title)}</h2>
+                <span class="toggle-icon">▼</span>
+              </div>
+            </div>
+            <div class="card-body">
+              ${m.contentHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (targetHashId) {
+        const targetEl = document.querySelector(`.movie-card[data-id="${targetHashId}"]`);
+        if (targetEl) {
+          setTimeout(() => targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+      }
+    }
+
+    function toggleCard(cardEl) {
+      cardEl.classList.toggle('expanded');
+    }
+
+    // イベントリスナー
+    searchInput.addEventListener('input', (e) => {
+      currentQuery = e.target.value;
+      renderMovies();
+    });
+
+    sortSelect.addEventListener('change', (e) => {
+      currentSort = e.target.value;
+      renderMovies();
+    });
+
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        filterChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentFilter = chip.dataset.filter;
+        renderMovies();
+      });
+    });
+
+    // スクロールトップボタン
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+    window.addEventListener('scroll', () => {
+      scrollTopBtn.classList.toggle('show', window.scrollY > 400);
+    }, { passive: true });
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // movies.json の読み込み
+    async function init() {
+      try {
+        const res = await fetch('movies.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        allMovies = await res.json();
+
+        const hashId = location.hash ? location.hash.replace('#', '').trim() : null;
+        if (hashId) {
+          currentSort = 'asc';
+          sortSelect.value = 'asc';
+        }
+        renderMovies(hashId);
+      } catch (err) {
+        movieListEl.innerHTML = `<div class="loading-msg">movies.json の読み込みに失敗しました。<br>GitHub Pages上で開いているか確認してください。</div>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
