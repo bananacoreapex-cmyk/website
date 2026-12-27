@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE MANOR | 映画・音楽論評と遊戯の館</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Sans+JP:wght@300;400;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #050507;
+      --text-main: #eceef2;
+      --text-dim: #8a8f9d;
+      --accent: #dc2626;
+      --panel-bg: rgba(12, 13, 18, 0.86);
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100dvh;
+      user-select: none;
+    }
+
+    #manor-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      padding: env(safe-area-inset-top, 18px) 16px 12px;
+      padding-top: max(18px, env(safe-area-inset-top));
+      text-align: center;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(5,5,7,0.92) 0%, rgba(5,5,7,0) 100%);
+      transition: opacity 0.4s ease;
+    }
+
+    .site-kicker {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.28em;
+      color: var(--accent);
+      margin-bottom: 4px;
+      transition: color 0.4s ease;
+    }
+
+    .site-title {
+      font-family: 'Shippori Mincho', serif;
+      font-size: clamp(1.2rem, 5vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+    }
+
+    .guide-text {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 14px;
+      z-index: 20;
+      background: rgba(15, 16, 22, 0.88);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: 'Shippori Mincho', serif;
+      font-size: 0.8rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: all 0.35s ease;
+    }
+
+    .back-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .room-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+      z-index: 15;
+      max-width: 640px;
+      margin: 0 auto;
+      max-height: 42dvh;
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 14px 16px 18px;
+      overflow-y: auto;
+      transform: translateY(120%);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .room-drawer.open {
+      transform: translateY(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .drawer-room-en {
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+    }
+
+    .drawer-room-jp {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .item-card:active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      border: 1px solid currentColor;
+    }
+
+    .item-title {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+
+    .item-desc {
+      font-size: 0.78rem;
+      color: #b4bac6;
+      line-height: 1.45;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(66px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      z-index: 20;
+      background: rgba(8, 9, 13, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn .en {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+    }
+
+    .nav-btn .jp {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="manor-canvas"></canvas>
+
+  <header class="top-hud" id="top-hud">
+    <p class="site-kicker">MODERN HORROR ARCHIVE</p>
+    <h1 class="site-title">深夜の洋館・論評と遊戯</h1>
+    <p class="guide-text">部屋をタップ、または下のメニューから入室</p>
+  </header>
+
+  <button class="back-btn" id="back-btn">← 館の全体へ戻る</button>
+
+  <section class="room-drawer" id="room-drawer" aria-live="polite">
+    <div class="drawer-header">
+      <h2 class="drawer-room-jp" id="drawer-title-jp">応接ロビー</h2>
+      <span class="drawer-room-en" id="drawer-title-en">FOYER / ARCHIVE</span>
+    </div>
+    <div class="item-list" id="drawer-list"></div>
+  </section>
+
+  <nav class="bottom-nav" aria-label="部屋選択">
+    <button class="nav-btn" data-room="foyer">
+      <span class="en">1F LEFT</span>
+      <span class="jp">応接ロビー</span>
+    </button>
+    <button class="nav-btn" data-room="theater">
+      <span class="en">2F LEFT</span>
+      <span class="jp">映写室</span>
+    </button>
+    <button class="nav-btn" data-room="sound">
+      <span class="en">2F RIGHT</span>
+      <span class="jp">音響室</span>
+    </button>
+    <button class="nav-btn" data-room="playroom">
+      <span class="en">1F RIGHT</span>
+      <span class="jp">遊戯室</span>
+    </button>
+  </nav>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // ==========================================
+    // 1. 各部屋のデータ定義
+    // ==========================================
+    const ROOM_DATA = {
+      foyer: {
+        en: '1F FOYER / NEW ARRIVALS',
+        jp: '応接ロビー（新着・案内）',
+        color: '#ef4444',
+        hex: 0xef4444,
+        baseX: -1.45,
+        baseY: -1.05,
+        items: [
+          { type: 'MOVIE', date: '2026.12.24', title: '『ヘレディタリー／継承』ミニチュア模型が暴く家族の呪縛', desc: 'ドールハウス的な俯瞰視点がもたらす逃れられない運命の構図。' },
+          { type: 'MUSIC', date: '2026.12.18', title: 'Portishead『Dummy』——深夜の霧に溶けるトリップホップの亡霊', desc: 'スクラッチノイズと冷ややかなボーカルが作る密室の音響空間。' },
+          { type: 'GAME', date: 'NEW', title: 'ブラウザボードゲーム『西太郎電鉄2』公開中', desc: '遊戯室にてプレイリンクと更新履歴を公開しています。' }
+        ]
+      },
+      theater: {
+        en: '2F THEATER / FILM CRITIQUE',
+        jp: '映写室（映画評論）',
+        color: '#38bdf8',
+        hex: 0x38bdf8,
+        baseX: -1.45,
+        baseY: 1.0,
+        items: [
+          { type: 'MOVIE', date: '2026.12.24', title: '『ヘレディタリー／継承』ミニチュア模型が暴く家族の呪縛', desc: 'ドールハウス的な俯瞰視点がもたらす逃れられない運命の構図。' },
+          { type: 'MOVIE', date: '2026.12.05', title: '『シャイニング』オーバールック・ホテルの空間的不可能性', desc: '繋がらない廊下と窓が観客の無意識に植え付ける違和感の正体。' },
+          { type: 'MOVIE', date: '2026.11.20', title: '黒沢清『CURE』における日常音と催眠の境界線', desc: '洗濯機の回転音や波音が観る者の意識を侵食する演出論。' }
+        ]
+      },
+      sound: {
+        en: '2F SOUND ROOM / MUSIC CRITIQUE',
+        jp: '音響室（音楽評論）',
+        color: '#f59e0b',
+        hex: 0xf59e0b,
+        baseX: 1.45,
+        baseY: 1.0,
+        items: [
+          { type: 'MUSIC', date: '2026.12.18', title: 'Portishead『Dummy』——深夜の霧に溶けるトリップホップの亡霊', desc: 'スクラッチノイズと冷ややかなボーカルが作る密室の音響空間。' },
+          { type: 'MUSIC', date: '2026.11.30', title: 'Aphex Twin『Selected Ambient Works Vol.2』の暗闇', desc: 'メロディを排したテクスチャが呼び起こす記憶と幻覚。' },
+          { type: 'MUSIC', date: '2026.11.12', title: '映画音楽における不協和音と弦楽器の物理的恐怖', desc: 'バーナード・ハーマンからミカ・レヴィまで続く音響恐怖の系譜。' }
+        ]
+      },
+      playroom: {
+        en: '1F PLAYROOM / YOUTUBE & GAMES',
+        jp: '遊戯室（YouTube・自作ゲーム）',
+        color: '#a855f7',
+        hex: 0xa855f7,
+        baseX: 1.45,
+        baseY: -1.05,
+        items: [
+          { type: 'GAME', date: 'WEB APP', title: '自作ボードゲーム『西太郎電鉄2』', desc: 'ブラウザでそのまま遊べる物件購入＆カード戦略ボードゲーム。' },
+          { type: 'YOUTUBE', date: 'CHANNEL', title: 'YouTube チャンネル（考察・プレイ動画）', desc: '映画・音楽の深掘り解説や自作ゲームのプレイ映像を公開中。' },
+          { type: 'GAME', date: 'PROTOTYPE', title: '開発中の実験室（ミニゲーム・ツール置き場）', desc: 'HTML/JSで作った実験的な小作品アーカイブ。' }
+        ]
+      }
+    };
+
+    // ==========================================
+    // 2. Three.js モダンホラー館の構築
+    // ==========================================
+    const canvas = document.getElementById('manor-canvas');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050507, 0.042);
+
+    const FOV = 42;
+    const camera = new THREE.PerspectiveCamera(FOV, window.innerWidth / window.innerHeight, 0.1, 100);
+    const OVERVIEW_POS = new THREE.Vector3(0, 0.05, 11.5);
+    const OVERVIEW_LOOK = new THREE.Vector3(0, -0.05, 0);
+    camera.position.copy(OVERVIEW_POS);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const moonLight = new THREE.DirectionalLight(0x94a3b8, 1.0);
+    moonLight.position.set(-4, 8, 7);
+    scene.add(moonLight);
+
+    const ambient = new THREE.AmbientLight(0x1e2230, 1.4);
+    scene.add(ambient);
+
+    const manorGroup = new THREE.Group();
+    scene.add(manorGroup);
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x161821, roughness: 0.85, metalness: 0.15 });
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x0e1016, roughness: 0.7, metalness: 0.2 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x262936, roughness: 0.4, metalness: 0.6 });
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1f222e, roughness: 0.5, metalness: 0.5 });
+
+    const W = 5.8, H = 4.2, D = 2.6, T = 0.18;
+
+    const roofGeo = new THREE.ConeGeometry(4.45, 1.35, 4);
+    const roof = new THREE.Mesh(roofGeo, trimMat);
+    roof.position.set(0, H / 2 + 0.65, 0);
+    roof.rotation.y = Math.PI / 4;
+    manorGroup.add(roof);
+
+    [H / 2, 0, -H / 2].forEach(y => {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.24, T, D + 0.24), floorMat);
+      slab.position.set(0, y, 0);
+      manorGroup.add(slab);
+    });
+
+    const centerWall = new THREE.Mesh(new THREE.BoxGeometry(T, H, D), wallMat);
+    centerWall.position.set(0, 0, 0);
+    manorGroup.add(centerWall);
+
+    [
+      [-W / 2, -D / 2],
+      [W / 2, -D / 2],
+      [-W / 2, D / 2],
+      [W / 2, D / 2]
+    ].forEach(([px, pz]) => {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.16, H, 0.16), pillarMat);
+      pillar.position.set(px, 0, pz);
+      manorGroup.add(pillar);
+    });
+
+    // ==========================================
+    // 2.2 ボンビーのテクスチャ生成
+    // ==========================================
+    function createBonbyTexture(mode) {
+      const svgStr = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="512" height="512">
+          <defs>
+            <filter id="ghost-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="rgba(56,189,248,0.6)" />
+            </filter>
+            <clipPath id="left-eye-clip">
+              <ellipse cx="67" cy="94" rx="13" ry="12" />
+            </clipPath>
+            <clipPath id="right-eye-clip">
+              <ellipse cx="113" cy="94" rx="13" ry="12" />
+            </clipPath>
+          </defs>
+          <g filter="url(#ghost-glow)">
+            <path d="M27 94 C27 32, 153 32, 153 94" fill="none" stroke="#090d16" stroke-width="18" stroke-linecap="round"/>
+            <path d="M27 94 C27 32, 153 32, 153 94" fill="none" stroke="#1e293b" stroke-width="11" stroke-linecap="round"/>
+            <path d="M56 42 Q90 30 124 42" fill="none" stroke="#334155" stroke-width="13" stroke-linecap="round"/>
+            <path d="M62 39 Q90 29 118 39" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+
+            ${mode === 'shocked' ? `
+              <path d="M40 105 Q16 82 24 64" fill="none" stroke="#090d16" stroke-width="15" stroke-linecap="round"/>
+              <path d="M40 105 Q16 82 24 64" fill="none" stroke="#3b82f6" stroke-width="8.5" stroke-linecap="round"/>
+              <circle cx="24" cy="61" r="10" fill="#3b82f6" stroke="#090d16" stroke-width="3.8"/>
+
+              <path d="M140 105 Q164 82 156 64" fill="none" stroke="#090d16" stroke-width="15" stroke-linecap="round"/>
+              <path d="M140 105 Q164 82 156 64" fill="none" stroke="#3b82f6" stroke-width="8.5" stroke-linecap="round"/>
+              <circle cx="156" cy="61" r="10" fill="#3b82f6" stroke="#090d16" stroke-width="3.8"/>
+            ` : `
+              <path d="M40 116 Q24 122 25 102" fill="none" stroke="#090d16" stroke-width="15" stroke-linecap="round"/>
+              <path d="M40 116 Q24 122 25 102" fill="none" stroke="#3b82f6" stroke-width="8.5" stroke-linecap="round"/>
+              <circle cx="25" cy="99" r="10" fill="#3b82f6" stroke="#090d16" stroke-width="3.8"/>
+
+              <path d="M140 116 Q156 126 147 144" fill="none" stroke="#090d16" stroke-width="15" stroke-linecap="round"/>
+              <path d="M140 116 Q156 126 147 144" fill="none" stroke="#3b82f6" stroke-width="8.5" stroke-linecap="round"/>
+              <circle cx="146" cy="145" r="9.5" fill="#3b82f6" stroke="#090d16" stroke-width="3.8"/>
+            `}
+
+            <circle cx="90" cy="98" r="54" fill="#2563eb" stroke="#090d16" stroke-width="5.5"/>
+            <path d="M52 64 Q66 50 86 48" fill="none" stroke="#93c5fd" stroke-width="6.5" stroke-linecap="round" opacity="0.6"/>
+            <path d="M48 128 Q90 154 132 128" fill="none" stroke="#1e3a8a" stroke-width="8" stroke-linecap="round" opacity="0.75"/>
+
+            <ellipse cx="56" cy="118" rx="9.5" ry="5" fill="#1d4ed8" opacity="0.65"/>
+            <ellipse cx="124" cy="118" rx="9.5" ry="5" fill="#1d4ed8" opacity="0.65"/>
+
+            ${mode === 'sleep' ? `
+              <path d="M54 96 Q67 104 80 96" fill="none" stroke="#090d16" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M100 96 Q113 104 126 96" fill="none" stroke="#090d16" stroke-width="4.5" stroke-linecap="round"/>
+            ` : mode === 'shocked' ? `
+              <ellipse cx="67" cy="94" rx="14" ry="13" fill="#ffffff" stroke="#090d16" stroke-width="2.5"/>
+              <circle cx="67" cy="94" r="3.8" fill="#090d16"/>
+              <ellipse cx="113" cy="94" rx="14" ry="13" fill="#ffffff" stroke="#090d16" stroke-width="2.5"/>
+              <circle cx="113" cy="94" r="3.8" fill="#090d16"/>
+            ` : `
+              <g clip-path="url(#left-eye-clip)">
+                <ellipse cx="67" cy="94" rx="13" ry="12" fill="#e2e8f0" />
+                <circle cx="70" cy="97" r="5.5" fill="#090d16"/>
+                <circle cx="68.5" cy="95" r="1.8" fill="#ffffff" opacity="0.7"/>
+                <rect x="50" y="78" width="34" height="16" fill="#1d4ed8" stroke="#090d16" stroke-width="2.5"/>
+              </g>
+              <ellipse cx="67" cy="94" rx="13" ry="12" fill="none" stroke="#090d16" stroke-width="2.5"/>
+
+              <g clip-path="url(#right-eye-clip)">
+                <ellipse cx="113" cy="94" rx="13" ry="12" fill="#e2e8f0" />
+                <circle cx="110" cy="97" r="5.5" fill="#090d16"/>
+                <circle cx="108.5" cy="95" r="1.8" fill="#ffffff" opacity="0.7"/>
+                <rect x="96" y="78" width="34" height="16" fill="#1d4ed8" stroke="#090d16" stroke-width="2.5"/>
+              </g>
+              <ellipse cx="113" cy="94" rx="13" ry="12" fill="none" stroke="#090d16" stroke-width="2.5"/>
+            `}
+
+            <path d="M52 80 L79 72" stroke="#090d16" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M128 80 L101 72" stroke="#090d16" stroke-width="4.5" stroke-linecap="round"/>
+
+            <circle cx="67" cy="95" r="19.5" fill="rgba(186,230,253,0.12)" stroke="#0f172a" stroke-width="5.8"/>
+            <circle cx="113" cy="95" r="19.5" fill="rgba(186,230,253,0.12)" stroke="#0f172a" stroke-width="5.8"/>
+            <path d="M86.5 94 Q90 91 93.5 94" fill="none" stroke="#0f172a" stroke-width="5.5" stroke-linecap="round"/>
+
+            <rect x="20" y="74" width="19" height="42" rx="9" fill="#0f172a" stroke="#090d16" stroke-width="4"/>
+            <rect x="33" y="77" width="7" height="36" rx="3.5" fill="#334155"/>
+            <line x1="27" y1="82" x2="27" y2="108" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+
+            <rect x="141" y="74" width="19" height="42" rx="9" fill="#0f172a" stroke="#090d16" stroke-width="4"/>
+            <rect x="140" y="77" width="7" height="36" rx="3.5" fill="#334155"/>
+            <line x1="153" y1="82" x2="153" y2="108" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+
+            ${mode === 'shocked' ? `
+              <path d="M72 126 L78 121 L84 127 L90 121 L96 127 L102 121 L108 126 Q90 137 72 126 Z" fill="#ffffff" stroke="#090d16" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M132 54 Q138 66 132 72 Q126 66 132 54 Z" fill="#7dd3fc" stroke="#090d16" stroke-width="2"/>
+            ` : `
+              <path d="M78 126 Q84 122 90 125 Q96 122 102 126 Q96 132 90 130 Q84 132 78 126 Z" fill="#0f172a" stroke="#090d16" stroke-width="2.5" stroke-linejoin="round"/>
+            `}
+
+            ${mode === 'sleep' ? `
+              <circle cx="104" cy="126" r="9" fill="rgba(186,230,253,0.45)" stroke="#7dd3fc" stroke-width="2"/>
+              <text x="135" y="48" fill="#7dd3fc" font-family="sans-serif" font-weight="bold" font-size="22">Zzz</text>
+            ` : mode === 'awake' ? `
+              <g fill="#7dd3fc" opacity="0.85">
+                <circle cx="156" cy="56" r="4"/>
+                <path d="M159 56 L159 41 L167 44 L167 49 L159 46" stroke="#7dd3fc" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+                <circle cx="22" cy="48" r="3.5"/>
+                <path d="M25 48 L25 35 L31 37" stroke="#7dd3fc" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </g>
+            ` : ``}
+          </g>
+        </svg>
+      `;
+      const texCanvas = document.createElement('canvas');
+      texCanvas.width = 512;
+      texCanvas.height = 512;
+      const tex = new THREE.CanvasTexture(texCanvas);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        texCanvas.getContext('2d').drawImage(img, 0, 0, 512, 512);
+        tex.needsUpdate = true;
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+      return tex;
+    }
+
+    const awakeBonbyTex = createBonbyTexture('awake');
+    const sleepBonbyTex = createBonbyTexture('sleep');
+    const shockedBonbyTex = createBonbyTexture('shocked');
+
+    function createSpeechBubbleTexture(text) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 6;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 8;
+      ctx.lineJoin = 'round';
+
+      const x = 36, y = 28, w = 440, h = 136, r = 34;
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(175, y + h);
+      ctx.lineTo(135, y + h + 46);
+      ctx.lineTo(130, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.stroke();
+
+      ctx.fillStyle = '#090d16';
+      ctx.font = '900 50px "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + w / 2, y + h / 2 + 2);
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const speechBubbleTex = createSpeechBubbleTexture('寝てませんよ！！');
+
+    // ==========================================
+    // 2.3 映写室スクリーン＆絵画テクスチャ
+    // ==========================================
+    const cinemaCanvas = document.createElement('canvas');
+    cinemaCanvas.width = 256;
+    cinemaCanvas.height = 144;
+    const cinemaCtx = cinemaCanvas.getContext('2d');
+    const cinemaTex = new THREE.CanvasTexture(cinemaCanvas);
+
+    function updateCinemaScreen(t) {
+      cinemaCtx.fillStyle = '#0c192c';
+      cinemaCtx.fillRect(0, 0, 256, 144);
+
+      const grad = cinemaCtx.createRadialGradient(128, 72, 10, 128, 72, 120);
+      grad.addColorStop(0, 'rgba(186, 230, 253, 0.9)');
+      grad.addColorStop(0.7, 'rgba(56, 189, 248, 0.35)');
+      grad.addColorStop(1, 'rgba(12, 25, 44, 0.95)');
+      cinemaCtx.fillStyle = grad;
+      cinemaCtx.fillRect(0, 0, 256, 144);
+
+      const sway = Math.sin(t * 1.4) * 18;
+      const scale = 1 + Math.sin(t * 0.7) * 0.12;
+      cinemaCtx.save();
+      cinemaCtx.translate(128 + sway, 144);
+      cinemaCtx.scale(scale, scale);
+      cinemaCtx.fillStyle = '#050811';
+      cinemaCtx.beginPath();
+      cinemaCtx.ellipse(0, -35, 26, 45, 0, 0, Math.PI * 2);
+      cinemaCtx.fill();
+      cinemaCtx.beginPath();
+      cinemaCtx.arc(0, -86, 16, 0, Math.PI * 2);
+      cinemaCtx.fill();
+      cinemaCtx.fillStyle = '#e0f2fe';
+      cinemaCtx.fillRect(-7, -89, 4, 2);
+      cinemaCtx.fillRect(3, -89, 4, 2);
+      cinemaCtx.restore();
+
+      cinemaCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      cinemaCtx.lineWidth = 1;
+      for (let i = 0; i < 3; i++) {
+        const lx = (Math.sin(t * 17 + i * 31) * 0.5 + 0.5) * 256;
+        cinemaCtx.beginPath();
+        cinemaCtx.moveTo(lx, 0);
+        cinemaCtx.lineTo(lx, 144);
+        cinemaCtx.stroke();
+      }
+      cinemaTex.needsUpdate = true;
+    }
+
+    function createCreepyPaintingTexture(variant) {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = variant === 0 ? '#1c0d12' : variant === 1 ? '#0f172a' : '#18181b';
+      ctx.fillRect(0, 0, 128, 160);
+
+      if (variant === 0) {
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath();
+        ctx.arc(64, 72, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.ellipse(64, 130, 34, 45, 0, 0, Math.PI * 2);
+        ctx.arc(64, 68, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(55, 65, 5, 3);
+        ctx.fillRect(68, 65, 5, 3);
+      } else if (variant === 1) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.ellipse(64, 80, 44, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(64, 80, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(64, 80, 7, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 4;
+        for (let r = 10; r < 50; r += 10) {
+          ctx.beginPath();
+          ctx.arc(64, 80, r, 0, Math.PI * 1.6);
+          ctx.stroke();
+        }
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    // ==========================================
+    // 2.4 各部屋の個性的な3D家具・小道具の構築
+    // ==========================================
+    const roomHitboxes = [];
+    const roomLights = {};
+    const animatedProps = {};
+
+    function createRoomProps(key, x, y, hexColor) {
+      const light = new THREE.PointLight(hexColor, 2.4, 5.4);
+      light.position.set(x, y + 0.45, 0.25);
+      manorGroup.add(light);
+      roomLights[key] = light;
+
+      const hitMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(2.75, 1.95, D),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.position.set(x, y, 0);
+      hitMesh.userData = { roomKey: key };
+      manorGroup.add(hitMesh);
+      roomHitboxes.push(hitMesh);
+
+      const floorY = y - 0.92;
+
+      if (key === 'foyer') {
+        const roomGroup = new THREE.Group();
+        roomGroup.position.set(x, floorY, 0);
+        manorGroup.add(roomGroup);
+
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.4, metalness: 0.5 });
+        const paintingConfigs = [
+          { px: -0.65, py: 1.15, pz: -0.55, w: 0.62, h: 0.82, ry: 0.25, v: 0 },
+          { px: 0.05,  py: 1.25, pz: -0.65, w: 0.54, h: 0.72, ry: 0.0,  v: 1 },
+          { px: 0.72,  py: 1.10, pz: -0.52, w: 0.58, h: 0.76, ry: -0.28, v: 2 },
+          { px: 1.18,  py: 1.05, pz: 0.15,  w: 0.52, h: 0.68, ry: -Math.PI / 2, v: 0 }
+        ];
+
+        paintingConfigs.forEach(cfg => {
+          const pGroup = new THREE.Group();
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(cfg.w + 0.08, cfg.h + 0.08, 0.06), frameMat);
+          const canvasMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(cfg.w, cfg.h),
+            new THREE.MeshBasicMaterial({ map: createCreepyPaintingTexture(cfg.v) })
+          );
+          canvasMesh.position.z = 0.035;
+          pGroup.add(frame, canvasMesh);
+          pGroup.position.set(cfg.px, cfg.py, cfg.pz);
+          pGroup.rotation.y = cfg.ry;
+          roomGroup.add(pGroup);
+        });
+
+        const sofaGroup = new THREE.Group();
+        const leatherMat = new THREE.MeshStandardMaterial({ color: 0x58111a, roughness: 0.45, metalness: 0.1 });
+        const woodLegMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.6 });
+
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.24, 0.65), leatherMat);
+        seat.position.y = 0.22;
+        const backRest = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.48, 0.18), leatherMat);
+        backRest.position.set(0, 0.48, -0.24);
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.68), leatherMat);
+        armL.position.set(-0.68, 0.34, 0);
+        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.68), leatherMat);
+        armR.position.set(0.68, 0.34, 0);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.6), woodLegMat);
+        base.position.y = 0.06;
+
+        sofaGroup.add(seat, backRest, armL, armR, base);
+        sofaGroup.position.set(-0.1, 0, 0.28);
+        roomGroup.add(sofaGroup);
+      }
+      else if (key === 'theater') {
+        const roomGroup = new THREE.Group();
+        roomGroup.position.set(x, floorY, 0);
+        manorGroup.add(roomGroup);
+
+        const screenFrame = new THREE.Mesh(
+          new THREE.BoxGeometry(1.42, 0.86, 0.06),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
+        );
+        screenFrame.position.set(-0.55, 1.05, -0.45);
+        screenFrame.rotation.y = 0.35;
+
+        const screenPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.32, 0.76),
+          new THREE.MeshBasicMaterial({ map: cinemaTex, side: THREE.DoubleSide })
+        );
+        screenPlane.position.set(-0.53, 1.05, -0.41);
+        screenPlane.rotation.y = 0.35;
+        roomGroup.add(screenFrame, screenPlane);
+
+        const projGroup = new THREE.Group();
+        const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3, metalness: 0.85 });
+        const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.18, 0.65, 12), metalMat);
+        stand.position.y = 0.32;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.18), metalMat);
+        body.position.y = 0.72;
+
+        const reelGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.04, 20);
+        reelGeo.rotateX(Math.PI / 2);
+        const reel1 = new THREE.Mesh(reelGeo, metalMat);
+        reel1.position.set(0.08, 0.92, 0);
+        const reel2 = new THREE.Mesh(reelGeo, metalMat);
+        reel2.position.set(-0.12, 0.88, 0);
+
+        const beamGeo = new THREE.ConeGeometry(0.42, 1.25, 16, 1, true);
+        beamGeo.rotateZ(Math.PI / 2);
+        const beamMat = new THREE.MeshBasicMaterial({
+          color: 0xbae6fd,
+          transparent: true,
+          opacity: 0.14,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const beam = new THREE.Mesh(beamGeo, beamMat);
+        beam.position.set(-0.72, 0.85, -0.18);
+        beam.rotation.y = -0.35;
+        beam.rotation.z = 0.18;
+
+        projGroup.add(stand, body, reel1, reel2, beam);
+        projGroup.position.set(0.75, 0, 0.35);
+        roomGroup.add(projGroup);
+        animatedProps.reel1 = reel1;
+        animatedProps.reel2 = reel2;
+        animatedProps.beam = beam;
+
+        const chairGroup = new THREE.Group();
+        const velvetMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.6 });
+        const cSeat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.44), velvetMat);
+        cSeat.position.y = 0.28;
+        const cBack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.1), velvetMat);
+        cBack.position.set(0, 0.52, 0.18);
+        const cLeg = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.36), metalMat);
+        cLeg.position.y = 0.13;
+        chairGroup.add(cSeat, cBack, cLeg);
+        chairGroup.position.set(0.15, 0, 0.38);
+        chairGroup.rotation.y = -0.45;
+        roomGroup.add(chairGroup);
+      }
+      else if (key === 'sound') {
+        const roomGroup = new THREE.Group();
+        roomGroup.position.set(x, floorY, 0);
+        manorGroup.add(roomGroup);
+
+        const deskGroup = new THREE.Group();
+        const consoleMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.35, metalness: 0.7 });
+        const woodTrim = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.5 });
+
+        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.55, 0.75), consoleMat);
+        legL.position.set(-0.62, 0.27, 0);
+        const legR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.55, 0.75), consoleMat);
+        legR.position.set(0.62, 0.27, 0);
+
+        const board = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.14, 0.82), consoleMat);
+        board.position.set(0, 0.6, 0);
+        board.rotation.x = 0.22;
+
+        const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.86), woodTrim);
+        sideL.position.set(-0.68, 0.61, 0);
+        sideL.rotation.x = 0.22;
+        const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.86), woodTrim);
+        sideR.position.set(0.68, 0.61, 0);
+        sideR.rotation.x = 0.22;
+
+        const meterBar = new THREE.Mesh(
+          new THREE.BoxGeometry(1.15, 0.04, 0.12),
+          new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+        );
+        meterBar.position.set(0, 0.72, -0.25);
+        meterBar.rotation.x = 0.22;
+
+        const faderMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        for (let i = -4; i <= 4; i++) {
+          const fader = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.08), faderMat);
+          fader.position.set(i * 0.12, 0.66, 0.08 + (i % 2) * 0.08);
+          fader.rotation.x = 0.22;
+          deskGroup.add(fader);
+        }
+
+        deskGroup.add(legL, legR, board, sideL, sideR, meterBar);
+        deskGroup.position.set(-0.32, 0, -0.22);
+        roomGroup.add(deskGroup);
+
+        const rockerGroup = new THREE.Group();
+        const chairWood = new THREE.MeshStandardMaterial({ color: 0x3f2305, roughness: 0.45 });
+        const rSeat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.08, 0.48), chairWood);
+        rSeat.position.y = 0.34;
+        const rBack = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.56, 0.07), chairWood);
+        rBack.position.set(0, 0.62, -0.21);
+        rBack.rotation.x = -0.15;
+
+        const runnerGeo = new THREE.TorusGeometry(0.45, 0.03, 8, 24, Math.PI * 0.65);
+        const runnerL = new THREE.Mesh(runnerGeo, chairWood);
+        runnerL.rotation.y = Math.PI / 2;
+        runnerL.rotation.z = Math.PI * 1.175;
+        runnerL.position.set(-0.24, 0.45, 0);
+
+        const runnerR = new THREE.Mesh(runnerGeo, chairWood);
+        runnerR.rotation.y = Math.PI / 2;
+        runnerR.rotation.z = Math.PI * 1.175;
+        runnerR.position.set(0.24, 0.45, 0);
+
+        rockerGroup.add(rSeat, rBack, runnerL, runnerR);
+        rockerGroup.position.set(0.68, 0, 0.32);
+        rockerGroup.rotation.y = -0.55;
+        roomGroup.add(rockerGroup);
+        animatedProps.rocker = rockerGroup;
+      }
+      else if (key === 'playroom') {
+        const roomGroup = new THREE.Group();
+        roomGroup.position.set(x, floorY, 0);
+        manorGroup.add(roomGroup);
+
+        const rack = new THREE.Mesh(
+          new THREE.BoxGeometry(0.85, 1.15, 0.45),
+          new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.35 })
+        );
+        rack.position.set(-0.68, 0.58, -0.42);
+        const monScreen = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.68, 0.46),
+          new THREE.MeshBasicMaterial({ color: 0xc084fc, side: THREE.DoubleSide })
+        );
+        monScreen.position.set(-0.68, 0.82, -0.18);
+        roomGroup.add(rack, monScreen);
+        animatedProps.monitor = monScreen;
+
+        const bedGroup = new THREE.Group();
+        const bedFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+        const mattressMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+        const blanketMat = new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.7 });
+
+        const bedBase = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.24, 0.88), bedFrameMat);
+        bedBase.position.y = 0.12;
+        const headBoard = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.68, 0.92), bedFrameMat);
+        headBoard.position.set(0.72, 0.34, 0);
+        const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.14, 0.82), mattressMat);
+        mattress.position.set(-0.02, 0.29, 0);
+        const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.1, 0.52), mattressMat);
+        pillow.position.set(0.46, 0.39, 0);
+        const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.17, 0.85), blanketMat);
+        blanket.position.set(-0.24, 0.33, 0);
+
+        bedGroup.add(bedBase, headBoard, mattress, pillow, blanket);
+        bedGroup.position.set(0.32, 0, 0.22);
+        roomGroup.add(bedGroup);
+
+        const bedBonbyMat = new THREE.SpriteMaterial({
+          map: sleepBonbyTex,
+          transparent: true,
+          depthTest: false
+        });
+        const bedBonby = new THREE.Sprite(bedBonbyMat);
+        bedBonby.scale.set(0.72, 0.72, 1);
+        bedBonby.position.set(0.58, 0.64, 0.28);
+        bedBonby.renderOrder = 998;
+        bedBonby.visible = false;
+        roomGroup.add(bedBonby);
+
+        const bubbleMat = new THREE.SpriteMaterial({
+          map: speechBubbleTex,
+          transparent: true,
+          depthTest: false
+        });
+        const speechBubble = new THREE.Sprite(bubbleMat);
+        speechBubble.scale.set(1.45, 0.72, 1);
+        speechBubble.position.set(0.68, 1.24, 0.36);
+        speechBubble.renderOrder = 999;
+        speechBubble.visible = false;
+        roomGroup.add(speechBubble);
+
+        animatedProps.bedBonby = bedBonby;
+        animatedProps.speechBubble = speechBubble;
+      }
+    }
+
+    createRoomProps('theater', -1.45, 1.0, 0x38bdf8);
+    createRoomProps('sound', 1.45, 1.0, 0xf59e0b);
+    createRoomProps('foyer', -1.45, -1.05, 0xef4444);
+    createRoomProps('playroom', 1.45, -1.05, 0xa855f7);
+
+    // ==========================================
+    // 2.5 屋敷の「常に最前面」を浮遊するキャラクター（ボンビー）
+    //     ※ Z座標を手前に配置 ＋ depthTest: false & renderOrder: 999 で
+    //        部屋オブジェクトと重なっても100%前面に表示される
+    // ==========================================
+    const bonbyGroup = new THREE.Group();
+    bonbyGroup.position.set(-1.8, -0.15, 3.65);
+    bonbyGroup.renderOrder = 999;
+    scene.add(bonbyGroup);
+
+    const spriteMat = new THREE.SpriteMaterial({
+      map: awakeBonbyTex,
+      transparent: true,
+      opacity: 0.96,
+      depthTest: false,
+      depthWrite: false
+    });
+    const bonbySprite = new THREE.Sprite(spriteMat);
+    bonbySprite.scale.set(1.0, 1.0, 1);
+    bonbySprite.renderOrder = 1000;
+    bonbyGroup.add(bonbySprite);
+
+    const cargoGroup = new THREE.Group();
+    cargoGroup.position.set(0.42, -0.18, 0.12);
+    cargoGroup.renderOrder = 1001;
+    bonbyGroup.add(cargoGroup);
+
+    const parcelMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.26, 0.26),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.3, depthTest: false })
+    );
+    parcelMesh.renderOrder = 1001;
+    const ribbonMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.34, 0.05, 0.28),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, depthTest: false })
+    );
+    ribbonMesh.renderOrder = 1002;
+    parcelMesh.add(ribbonMesh);
+
+    const filmCanMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.22, 0.09, 24),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.3, metalness: 0.85, depthTest: false })
+    );
+    filmCanMesh.rotation.x = Math.PI * 0.35;
+    filmCanMesh.renderOrder = 1001;
+    filmCanMesh.visible = false;
+
+    const recordSleeveMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.34, 0.34, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.4, emissive: 0x312e81, emissiveIntensity: 0.5, depthTest: false })
+    );
+    recordSleeveMesh.renderOrder = 1001;
+    recordSleeveMesh.visible = false;
+
+    const cargoItems = [parcelMesh, filmCanMesh, recordSleeveMesh];
+    cargoItems.forEach(item => cargoGroup.add(item));
+    let currentCargoIndex = 0;
+
+    const bonbyLight = new THREE.PointLight(0x38bdf8, 1.1, 3.2);
+    bonbyLight.position.set(0, 0.1, 0.3);
+    bonbyGroup.add(bonbyLight);
+
+    const dustCount = 140;
+    const dustGeo = new THREE.BufferGeometry();
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount * 3; i++) {
+      dustPos[i] = (Math.random() - 0.5) * 12;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.03, transparent: true, opacity: 0.45 });
+    const dust = new THREE.Points(dustGeo, dustMat);
+    scene.add(dust);
+
+    // ==========================================
+    // 3. スマホ縦画面・PC両対応の動的カメラ＆距離計算
+    // ==========================================
+    let activeRoom = null;
+    let playroomEnterTime = 0;
+    let patrolLimit = 2.4;
+
+    const targetCamPos = OVERVIEW_POS.clone();
+    const targetLookAt = OVERVIEW_LOOK.clone();
+    const currentLookAt = OVERVIEW_LOOK.clone();
+
+    const drawer = document.getElementById('room-drawer');
+    const drawerTitleJp = document.getElementById('drawer-title-jp');
+    const drawerTitleEn = document.getElementById('drawer-title-en');
+    const drawerList = document.getElementById('drawer-list');
+    const backBtn = document.getElementById('back-btn');
+    const topHud = document.getElementById('top-hud');
+    const navBtns = document.querySelectorAll('.nav-btn');
+
+    function getOptimalRoomCamera(roomKey) {
+      const data = ROOM_DATA[roomKey];
+      const aspect = window.innerWidth / window.innerHeight;
+      const vFovRad = THREE.MathUtils.degToRad(FOV);
+
+      const targetRoomWidth = 3.35;
+      const requiredZByWidth = (targetRoomWidth / 2) / (Math.tan(vFovRad / 2) * aspect);
+      const z = Math.max(4.0, Math.min(requiredZByWidth, 6.8));
+
+      const visibleHeightAtZ = 2 * z * Math.tan(vFovRad / 2);
+      const verticalShift = visibleHeightAtZ * 0.22;
+
+      return {
+        pos: new THREE.Vector3(data.baseX, data.baseY + 0.1, z),
+        look: new THREE.Vector3(data.baseX, data.baseY - verticalShift, 0)
+      };
+    }
+
+    function updateResponsiveLayout() {
+      const aspect = window.innerWidth / window.innerHeight;
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const vFovRad = THREE.MathUtils.degToRad(FOV);
+      const requiredOverviewZ = (7.2 / 2) / (Math.tan(vFovRad / 2) * aspect);
+      OVERVIEW_POS.z = Math.max(9.0, Math.min(requiredOverviewZ, 16.5));
+
+      const distToBonby = OVERVIEW_POS.z - 3.65;
+      const visibleHalfWidthAtBonby = distToBonby * Math.tan(vFovRad / 2) * aspect;
+      patrolLimit = Math.max(1.65, Math.min(visibleHalfWidthAtBonby * 0.80, 3.2));
+
+      if (!activeRoom) {
+        targetCamPos.copy(OVERVIEW_POS);
+        targetLookAt.copy(OVERVIEW_LOOK);
+      } else {
+        const opt = getOptimalRoomCamera(activeRoom);
+        targetCamPos.copy(opt.pos);
+        targetLookAt.copy(opt.look);
+      }
+    }
+
+    window.addEventListener('resize', updateResponsiveLayout);
+    updateResponsiveLayout();
+
+    function enterRoom(roomKey) {
+      const data = ROOM_DATA[roomKey];
+      if (!data) return;
+
+      activeRoom = roomKey;
+      document.documentElement.style.setProperty('--accent', data.color);
+
+      if (roomKey === 'playroom') {
+        playroomEnterTime = clock.getElapsedTime();
+        if (animatedProps.bedBonby) {
+          animatedProps.bedBonby.visible = true;
+          animatedProps.bedBonby.material.map = sleepBonbyTex;
+          animatedProps.bedBonby.material.needsUpdate = true;
+        }
+        if (animatedProps.speechBubble) {
+          animatedProps.speechBubble.visible = false;
+        }
+      } else {
+        if (animatedProps.bedBonby) animatedProps.bedBonby.visible = false;
+        if (animatedProps.speechBubble) animatedProps.speechBubble.visible = false;
+      }
+
+      const opt = getOptimalRoomCamera(roomKey);
+      targetCamPos.copy(opt.pos);
+      targetLookAt.copy(opt.look);
+
+      drawerTitleJp.textContent = data.jp;
+      drawerTitleEn.textContent = data.en;
+      drawerList.innerHTML = data.items.map(item => `
+        <a href="javascript:void(0)" class="item-card" onclick="alert('選択されました：\\n${item.title}')">
+          <div class="item-meta">
+            <span class="badge" style="color:${data.color}">${item.type}</span>
+            <span>${item.date}</span>
+          </div>
+          <div class="item-title">${item.title}</div>
+          <div class="item-desc">${item.desc}</div>
+        </a>
+      `).join('');
+
+      drawer.classList.add('open');
+      backBtn.classList.add('visible');
+      topHud.style.opacity = '0';
+
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.room === roomKey));
+    }
+
+    function exitToOverview() {
+      activeRoom = null;
+      document.documentElement.style.setProperty('--accent', '#dc2626');
+      targetCamPos.copy(OVERVIEW_POS);
+      targetLookAt.copy(OVERVIEW_LOOK);
+
+      if (animatedProps.bedBonby) animatedProps.bedBonby.visible = false;
+      if (animatedProps.speechBubble) animatedProps.speechBubble.visible = false;
+
+      drawer.classList.remove('open');
+      backBtn.classList.remove('visible');
+      topHud.style.opacity = '1';
+      navBtns.forEach(b => b.classList.remove('active'));
+    }
+
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.room;
+        if (activeRoom === key) {
+          exitToOverview();
+        } else {
+          enterRoom(key);
+        }
+      });
+    });
+
+    backBtn.addEventListener('click', exitToOverview);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    canvas.addEventListener('pointerdown', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(roomHitboxes);
+      if (hits.length > 0) {
+        const clickedKey = hits[0].object.userData.roomKey;
+        enterRoom(clickedKey);
+      } else if (activeRoom) {
+        exitToOverview();
+      }
+    });
+
+    // ==========================================
+    // 4. アニメーション＆ホラーライティング演出ループ
+    // ==========================================
+    const clock = new THREE.Clock();
+    let prevTime = 0;
+    let manorSpinY = 0;
+
+    let patrolX = -1.6;
+    let patrolDir = 1;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      const dt = t - prevTime;
+      prevTime = t;
+
+      camera.position.lerp(targetCamPos, 0.07);
+      currentLookAt.lerp(targetLookAt, 0.07);
+      camera.lookAt(currentLookAt);
+
+      if (!activeRoom) {
+        manorSpinY = (manorSpinY + dt * 0.18) % (Math.PI * 2);
+        manorGroup.rotation.y = manorSpinY;
+        manorGroup.rotation.x = Math.sin(t * 0.35) * 0.025;
+      } else {
+        const nearestFront = manorSpinY > Math.PI ? Math.PI * 2 : 0;
+        manorSpinY += (nearestFront - manorSpinY) * 0.08;
+        if (Math.abs(nearestFront - manorSpinY) < 0.001) manorSpinY = 0;
+        manorGroup.rotation.y = manorSpinY;
+        manorGroup.rotation.x += (0 - manorGroup.rotation.x) * 0.08;
+      }
+
+      // 入室中は外のボンビーを非表示にし、全体俯瞰時のみ最前面を浮遊させる
+      bonbyGroup.visible = !activeRoom;
+
+      if (activeRoom === 'playroom' && animatedProps.bedBonby && animatedProps.speechBubble) {
+        const elapsedInRoom = t - playroomEnterTime;
+        if (elapsedInRoom < 0.45) {
+          animatedProps.bedBonby.position.y = 0.64 + Math.sin(t * 3.0) * 0.02;
+          animatedProps.speechBubble.visible = false;
+        } else {
+          if (animatedProps.bedBonby.material.map !== shockedBonbyTex) {
+            animatedProps.bedBonby.material.map = shockedBonbyTex;
+            animatedProps.bedBonby.material.needsUpdate = true;
+          }
+          const jumpPhase = Math.min((elapsedInRoom - 0.45) * 6, Math.PI);
+          const jumpOffset = Math.sin(jumpPhase) * 0.16;
+          animatedProps.bedBonby.position.y = 0.72 + jumpOffset + Math.abs(Math.sin(t * 14)) * 0.02;
+
+          animatedProps.speechBubble.visible = true;
+          const popScale = Math.min((elapsedInRoom - 0.45) * 5, 1.0);
+          animatedProps.speechBubble.scale.set(1.45 * popScale, 0.72 * popScale, 1);
+          animatedProps.speechBubble.position.y = 1.24 + jumpOffset * 0.6;
+        }
+      }
+
+      const wanderSpeed = 0.009 + Math.sin(t * 2.1) * 0.004;
+      patrolX += patrolDir * wanderSpeed;
+
+      if (patrolX > patrolLimit) {
+        patrolX = patrolLimit;
+        patrolDir = -1;
+        cargoItems[currentCargoIndex].visible = false;
+        currentCargoIndex = (currentCargoIndex + 1) % cargoItems.length;
+        cargoItems[currentCargoIndex].visible = true;
+      } else if (patrolX < -patrolLimit) {
+        patrolX = -patrolLimit;
+        patrolDir = 1;
+        cargoItems[currentCargoIndex].visible = false;
+        currentCargoIndex = (currentCargoIndex + 1) % cargoItems.length;
+        cargoItems[currentCargoIndex].visible = true;
+      }
+
+      const beatNod = Math.abs(Math.sin(t * 4.5)) * 0.04;
+      const targetBonbyY = -0.15 + Math.sin(t * 1.6) * 0.35 - beatNod;
+      const targetBonbyZ = 3.65 + Math.sin(t * 1.2) * 0.15;
+
+      bonbyGroup.position.x = patrolX + Math.sin(t * 2.8) * 0.06;
+      bonbyGroup.position.y += (targetBonbyY - bonbyGroup.position.y) * 0.05;
+      bonbyGroup.position.z += (targetBonbyZ - bonbyGroup.position.z) * 0.05;
+
+      const targetScaleX = patrolDir === 1 ? -1.0 : 1.0;
+      bonbySprite.scale.x += (targetScaleX - bonbySprite.scale.x) * 0.12;
+      const targetCargoX = patrolDir * 0.45;
+      cargoGroup.position.x += (targetCargoX - cargoGroup.position.x) * 0.12;
+      cargoGroup.position.y = -0.18 + Math.sin(t * 3.5) * 0.03;
+      cargoGroup.rotation.y = t * 1.1;
+
+      updateCinemaScreen(t);
+      if (animatedProps.reel1) animatedProps.reel1.rotation.z = -t * 3.2;
+      if (animatedProps.reel2) animatedProps.reel2.rotation.z = -t * 3.2;
+      if (animatedProps.beam) animatedProps.beam.material.opacity = 0.1 + Math.random() * 0.08;
+      if (animatedProps.rocker) animatedProps.rocker.rotation.x = Math.sin(t * 2.2) * 0.16;
+
+      const flicker = Math.random() > 0.96 ? 0.5 : 1.0;
+      Object.keys(roomLights).forEach(key => {
+        const isFocused = activeRoom === key;
+        const baseIntensity = activeRoom ? (isFocused ? 3.2 : 0.45) : 2.2;
+        const wave = Math.sin(t * 3.5 + key.length) * 0.25;
+        roomLights[key].intensity = (baseIntensity + wave) * (key === 'theater' ? flicker : 1.0);
+      });
+
+      dust.rotation.y = t * 0.02;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
