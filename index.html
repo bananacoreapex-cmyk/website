@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>THE MANOR | 映画・音楽論評と遊戯の館</title>
+  <title>BanaCoreApe.Co.Ltd. | 映画・音楽論評と遊戯の館</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Sans+JP:wght@300;400;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@1,600&family=Noto+Sans+JP:wght@300;400;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-void: #050507;
@@ -43,40 +43,87 @@
       cursor: pointer;
     }
 
+    /* ==========================================
+       コーポレートロゴ風ヘッダー（BanaCoreApe.Co.Ltd.）
+       ========================================== */
     .top-hud {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 10;
-      padding: env(safe-area-inset-top, 18px) 16px 12px;
-      padding-top: max(18px, env(safe-area-inset-top));
-      text-align: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       pointer-events: none;
-      background: linear-gradient(to bottom, rgba(5,5,7,0.92) 0%, rgba(5,5,7,0) 100%);
+      background: linear-gradient(to bottom, rgba(5,5,7,0.94) 0%, rgba(5,5,7,0.65) 65%, rgba(5,5,7,0) 100%);
       transition: opacity 0.4s ease;
     }
 
-    .site-kicker {
-      font-family: 'Cinzel', serif;
-      font-size: 0.7rem;
-      letter-spacing: 0.28em;
-      color: var(--accent);
-      margin-bottom: 4px;
-      transition: color 0.4s ease;
+    .corp-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 6px 16px 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      background: rgba(12, 14, 20, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .site-title {
-      font-family: 'Shippori Mincho', serif;
-      font-size: clamp(1.2rem, 5vw, 1.45rem);
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+    .corp-emblem {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .corp-wordmark-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .corp-name {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.08rem, 4.4vw, 1.38rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 65%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.9));
+    }
+
+    .corp-suffix {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 0.82em;
+      letter-spacing: 0.04em;
+      margin-left: 2px;
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .corp-subline {
+      margin-top: 3px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.54rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      color: var(--text-dim);
+      text-transform: uppercase;
     }
 
     .guide-text {
-      margin-top: 6px;
-      font-size: 0.72rem;
+      margin-top: 8px;
+      font-size: 0.7rem;
       color: var(--text-dim);
       letter-spacing: 0.08em;
     }
@@ -263,9 +310,27 @@
 
   <canvas id="manor-canvas"></canvas>
 
+  <!-- コーポレートロゴ風ヘッダー -->
   <header class="top-hud" id="top-hud">
-    <p class="site-kicker">MODERN HORROR ARCHIVE</p>
-    <h1 class="site-title">深夜の洋館・論評と遊戯</h1>
+    <div class="corp-logo">
+      <!-- 社章エンブレム（幾何学クレセント＆コア） -->
+      <svg class="corp-emblem" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="2" y="2" width="44" height="44" rx="8" fill="#0d0f17" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+        <!-- 外周の幾何学フレーム -->
+        <polygon points="24,6 40,24 24,42 8,24" stroke="rgba(220,38,38,0.55)" stroke-width="1.2" fill="none"/>
+        <!-- バナナ・クレセント（三日月）の抽象ライン -->
+        <path d="M17 13 C11 21, 13 33, 25 36 C19 32, 18 22, 23 15 Z" fill="#e2e8f0"/>
+        <!-- コア（赤い瞳・レコード針のメタファー） -->
+        <circle cx="28" cy="24" r="5.5" fill="#dc2626"/>
+        <circle cx="28" cy="24" r="2" fill="#050507"/>
+        <line x1="28" y1="13" x2="28" y2="16.5" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="28" y1="31.5" x2="28" y2="35" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <div class="corp-wordmark-wrap">
+        <h1 class="corp-name">BanaCoreApe<span class="corp-suffix">.Co.Ltd.</span></h1>
+        <p class="corp-subline">CINEMA &bull; SOUND &bull; LUDIC ARCHIVE</p>
+      </div>
+    </div>
     <p class="guide-text">部屋をタップ、または下のメニューから入室</p>
   </header>
 
@@ -975,8 +1040,6 @@
 
     // ==========================================
     // 2.5 屋敷の「常に最前面」を浮遊するキャラクター（ボンビー）
-    //     ※ Z座標を手前に配置 ＋ depthTest: false & renderOrder: 999 で
-    //        部屋オブジェクトと重なっても100%前面に表示される
     // ==========================================
     const bonbyGroup = new THREE.Group();
     bonbyGroup.position.set(-1.8, -0.15, 3.65);
@@ -1233,7 +1296,6 @@
         manorGroup.rotation.x += (0 - manorGroup.rotation.x) * 0.08;
       }
 
-      // 入室中は外のボンビーを非表示にし、全体俯瞰時のみ最前面を浮遊させる
       bonbyGroup.visible = !activeRoom;
 
       if (activeRoom === 'playroom' && animatedProps.bedBonby && animatedProps.speechBubble) {
