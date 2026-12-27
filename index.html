@@ -13,7 +13,7 @@
       --text-main: #eceef2;
       --text-dim: #8a8f9d;
       --accent: #dc2626;
-      --panel-bg: rgba(12, 13, 18, 0.86);
+      --panel-bg: rgba(12, 13, 18, 0.88);
       --border: rgba(255, 255, 255, 0.12);
     }
 
@@ -43,9 +43,7 @@
       cursor: pointer;
     }
 
-    /* ==========================================
-       コーポレートロゴ風ヘッダー（BanaCoreApe.Co.Ltd.）
-       ========================================== */
+    /* コーポレートロゴ風ヘッダー（BanaCoreApe.Co.Ltd.） */
     .top-hud {
       position: fixed;
       top: 0;
@@ -162,7 +160,7 @@
       z-index: 15;
       max-width: 640px;
       margin: 0 auto;
-      max-height: 42dvh;
+      max-height: 44dvh;
       background: var(--panel-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -189,7 +187,7 @@
       gap: 4px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .drawer-room-en {
@@ -203,6 +201,45 @@
       font-family: 'Shippori Mincho', serif;
       font-size: 1.05rem;
       font-weight: 700;
+    }
+
+    /* メイン遷移アクションボタン（movie.html等への入口） */
+    .primary-portal-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(14, 165, 233, 0.08) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #f0f9ff;
+      text-decoration: none;
+      font-family: 'Shippori Mincho', serif;
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.18);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .primary-portal-btn:active {
+      transform: scale(0.98);
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .portal-sub {
+      display: block;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 400;
+      font-size: 0.72rem;
+      color: #bae6fd;
+      margin-top: 2px;
+    }
+
+    .portal-arrow {
+      font-size: 1.1rem;
+      color: #38bdf8;
     }
 
     .item-list {
@@ -229,6 +266,7 @@
     .item-meta {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       font-size: 0.68rem;
       color: var(--text-dim);
@@ -256,6 +294,26 @@
       font-size: 0.78rem;
       color: #b4bac6;
       line-height: 1.45;
+    }
+
+    /* 応接ロビー用 評価基準ミニ表 */
+    .mini-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 10px;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+
+    .mini-legend span.mark {
+      font-weight: 700;
+      color: #f59e0b;
+      margin-right: 4px;
+    }
+
+    .mini-legend span.mark.top {
+      color: #ef4444;
     }
 
     .bottom-nav {
@@ -313,14 +371,10 @@
   <!-- コーポレートロゴ風ヘッダー -->
   <header class="top-hud" id="top-hud">
     <div class="corp-logo">
-      <!-- 社章エンブレム（幾何学クレセント＆コア） -->
       <svg class="corp-emblem" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <rect x="2" y="2" width="44" height="44" rx="8" fill="#0d0f17" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-        <!-- 外周の幾何学フレーム -->
         <polygon points="24,6 40,24 24,42 8,24" stroke="rgba(220,38,38,0.55)" stroke-width="1.2" fill="none"/>
-        <!-- バナナ・クレセント（三日月）の抽象ライン -->
         <path d="M17 13 C11 21, 13 33, 25 36 C19 32, 18 22, 23 15 Z" fill="#e2e8f0"/>
-        <!-- コア（赤い瞳・レコード針のメタファー） -->
         <circle cx="28" cy="24" r="5.5" fill="#dc2626"/>
         <circle cx="28" cy="24" r="2" fill="#050507"/>
         <line x1="28" y1="13" x2="28" y2="16.5" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
@@ -341,6 +395,7 @@
       <h2 class="drawer-room-jp" id="drawer-title-jp">応接ロビー</h2>
       <span class="drawer-room-en" id="drawer-title-en">FOYER / ARCHIVE</span>
     </div>
+    <div id="drawer-portal"></div>
     <div class="item-list" id="drawer-list"></div>
   </section>
 
@@ -366,46 +421,108 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     // ==========================================
-    // 1. 各部屋のデータ定義
+    // 1. 各部屋のコンテンツ・リンクデータ定義
     // ==========================================
     const ROOM_DATA = {
       foyer: {
-        en: '1F FOYER / NEW ARRIVALS',
-        jp: '応接ロビー（新着・案内）',
+        en: '1F FOYER / INFORMATION',
+        jp: '応接ロビー（案内・評価基準）',
         color: '#ef4444',
         hex: 0xef4444,
         baseX: -1.45,
         baseY: -1.05,
+        portal: {
+          href: 'movie.html',
+          title: '🎬 映画論評アーカイブへ直行する',
+          sub: '全270本以上のレビューを作品名・評価別に検索'
+        },
         items: [
-          { type: 'MOVIE', date: '2026.12.24', title: '『ヘレディタリー／継承』ミニチュア模型が暴く家族の呪縛', desc: 'ドールハウス的な俯瞰視点がもたらす逃れられない運命の構図。' },
-          { type: 'MUSIC', date: '2026.12.18', title: 'Portishead『Dummy』——深夜の霧に溶けるトリップホップの亡霊', desc: 'スクラッチノイズと冷ややかなボーカルが作る密室の音響空間。' },
-          { type: 'GAME', date: 'NEW', title: 'ブラウザボードゲーム『西太郎電鉄2』公開中', desc: '遊戯室にてプレイリンクと更新履歴を公開しています。' }
+          {
+            type: 'NOTICE',
+            metaRight: '2026.12 RENEWAL',
+            title: 'BanaCoreApe.Co.Ltd. 新館リニューアル公開',
+            desc: '映画論評アーカイブ（2F 映写室）の移行が完了しました。音響室（音楽評論）は新装準備中です。',
+            href: 'movie.html'
+          },
+          {
+            type: 'RATING GUIDE',
+            metaRight: '独自評価基準',
+            title: '論評内の評価ランク・記号一覧',
+            desc: '',
+            customHtml: `
+              <div class="mini-legend">
+                <div><span class="mark top">★</span>最優秀</div>
+                <div><span class="mark">★★★</span>優秀</div>
+                <div><span class="mark">★★</span>佳作</div>
+                <div><span class="mark">★</span>観る価値有</div>
+                <div><span class="mark">価値無</span>価値が無い作品</div>
+                <div><span class="mark">視聴禁止</span>損した気分になる</div>
+                <div><span class="mark">－</span>革新的・声明</div>
+                <div><span class="mark">＋</span>推薦できる</div>
+              </div>
+            `
+          }
         ]
       },
       theater: {
         en: '2F THEATER / FILM CRITIQUE',
-        jp: '映写室（映画評論）',
+        jp: '映写室（映画評論アーカイブ）',
         color: '#38bdf8',
         hex: 0x38bdf8,
         baseX: -1.45,
         baseY: 1.0,
+        portal: {
+          href: 'movie.html',
+          title: '🎬 映画論評アーカイブ全目録を開く',
+          sub: '全270作品以上の検索・評価別フィルター・全文閲覧はこちら'
+        },
         items: [
-          { type: 'MOVIE', date: '2026.12.24', title: '『ヘレディタリー／継承』ミニチュア模型が暴く家族の呪縛', desc: 'ドールハウス的な俯瞰視点がもたらす逃れられない運命の構図。' },
-          { type: 'MOVIE', date: '2026.12.05', title: '『シャイニング』オーバールック・ホテルの空間的不可能性', desc: '繋がらない廊下と窓が観客の無意識に植え付ける違和感の正体。' },
-          { type: 'MOVIE', date: '2026.11.20', title: '黒沢清『CURE』における日常音と催眠の境界線', desc: '洗濯機の回転音や波音が観る者の意識を侵食する演出論。' }
+          {
+            type: 'PICKUP #e01',
+            metaRight: '★★－ / 所有',
+            title: 'シャイニング（スタンリー・キューブリック監督）',
+            desc: '「この映画は屋敷目線で撮影されているのです。屋敷が人間を支配していく話なんですね。」',
+            href: 'movie.html#e01'
+          },
+          {
+            type: 'PICKUP #e07',
+            metaRight: '★ 最優秀± / レンタル',
+            title: 'エターナル・サンシャイン',
+            desc: '「他人を自分より好きになる瞬間があるのが恋です。その瞬間が持続するのが愛です。」',
+            href: 'movie.html#e07'
+          },
+          {
+            type: 'PICKUP #e100',
+            metaRight: '★ 最優秀± / 映画館鑑賞',
+            title: 'スター・ウォーズ シリーズ連載100回記念論評',
+            desc: 'フォースとダークサイドの精神構造からジョージ・ルーカスの4つの偉業までを徹底考察。',
+            href: 'movie.html#e100'
+          },
+          {
+            type: 'RECENT #e270',
+            metaRight: '★★★－ / 映画館鑑賞',
+            title: '爆弾（最新論評アーカイブ）',
+            desc: '連載最新パートの論評を読む。',
+            href: 'movie.html#e270'
+          }
         ]
       },
       sound: {
         en: '2F SOUND ROOM / MUSIC CRITIQUE',
-        jp: '音響室（音楽評論）',
+        jp: '音響室（音楽評論・新装準備中）',
         color: '#f59e0b',
         hex: 0xf59e0b,
         baseX: 1.45,
         baseY: 1.0,
+        portal: null,
         items: [
-          { type: 'MUSIC', date: '2026.12.18', title: 'Portishead『Dummy』——深夜の霧に溶けるトリップホップの亡霊', desc: 'スクラッチノイズと冷ややかなボーカルが作る密室の音響空間。' },
-          { type: 'MUSIC', date: '2026.11.30', title: 'Aphex Twin『Selected Ambient Works Vol.2』の暗闇', desc: 'メロディを排したテクスチャが呼び起こす記憶と幻覚。' },
-          { type: 'MUSIC', date: '2026.11.12', title: '映画音楽における不協和音と弦楽器の物理的恐怖', desc: 'バーナード・ハーマンからミカ・レヴィまで続く音響恐怖の系譜。' }
+          {
+            type: 'UNDER CONSTRUCTION',
+            metaRight: 'COMING SOON',
+            title: '音楽論評アーカイブ 再構築中',
+            desc: '旧アーカイブを刷新し、新しい切り口での音楽レビュー・楽曲考察ページとして準備を進めています。',
+            href: null
+          }
         ]
       },
       playroom: {
@@ -415,10 +532,24 @@
         hex: 0xa855f7,
         baseX: 1.45,
         baseY: -1.05,
+        portal: null,
         items: [
-          { type: 'GAME', date: 'WEB APP', title: '自作ボードゲーム『西太郎電鉄2』', desc: 'ブラウザでそのまま遊べる物件購入＆カード戦略ボードゲーム。' },
-          { type: 'YOUTUBE', date: 'CHANNEL', title: 'YouTube チャンネル（考察・プレイ動画）', desc: '映画・音楽の深掘り解説や自作ゲームのプレイ映像を公開中。' },
-          { type: 'GAME', date: 'PROTOTYPE', title: '開発中の実験室（ミニゲーム・ツール置き場）', desc: 'HTML/JSで作った実験的な小作品アーカイブ。' }
+          {
+            type: 'WEB GAME',
+            metaRight: 'BROWSER APP',
+            title: '自作ボードゲーム『西太郎電鉄2』',
+            desc: 'ブラウザでそのまま遊べる物件購入＆カード戦略ボードゲーム。（※公開URLを設定可能）',
+            href: 'https://bananacoreapex-cmyk.github.io/nishitaro-dentetsu2/',
+            external: true
+          },
+          {
+            type: 'YOUTUBE',
+            metaRight: 'CHANNEL',
+            title: 'YouTube チャンネル',
+            desc: '映画・音楽の考察動画や自作ゲームのプレイ映像を公開中。（※チャンネルURLを設定可能）',
+            href: 'https://www.youtube.com/',
+            external: true
+          }
         ]
       }
     };
@@ -1123,6 +1254,7 @@
     const drawer = document.getElementById('room-drawer');
     const drawerTitleJp = document.getElementById('drawer-title-jp');
     const drawerTitleEn = document.getElementById('drawer-title-en');
+    const drawerPortal = document.getElementById('drawer-portal');
     const drawerList = document.getElementById('drawer-list');
     const backBtn = document.getElementById('back-btn');
     const topHud = document.getElementById('top-hud');
@@ -1201,17 +1333,43 @@
 
       drawerTitleJp.textContent = data.jp;
       drawerTitleEn.textContent = data.en;
-      drawerList.innerHTML = data.items.map(item => `
-        <a href="javascript:void(0)" class="item-card" onclick="alert('選択されました：\\n${item.title}')">
-          <div class="item-meta">
-            <span class="badge" style="color:${data.color}">${item.type}</span>
-            <span>${item.date}</span>
-          </div>
-          <div class="item-title">${item.title}</div>
-          <div class="item-desc">${item.desc}</div>
-        </a>
-      `).join('');
 
+      // ポータルボタン（movie.html等へのメイン入口）
+      if (data.portal) {
+        drawerPortal.innerHTML = `
+          <a href="${data.portal.href}" class="primary-portal-btn">
+            <div>
+              <span>${data.portal.title}</span>
+              <span class="portal-sub">${data.portal.sub}</span>
+            </div>
+            <span class="portal-arrow">→</span>
+          </a>
+        `;
+      } else {
+        drawerPortal.innerHTML = '';
+      }
+
+      // カードリスト描画
+      drawerList.innerHTML = data.items.map(item => {
+        const tagOpen = item.href
+          ? `<a href="${item.href}" ${item.external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="item-card">`
+          : `<div class="item-card">`;
+        const tagClose = item.href ? `</a>` : `</div>`;
+
+        return `
+          ${tagOpen}
+            <div class="item-meta">
+              <span class="badge" style="color:${data.color}">${item.type}</span>
+              <span>${item.metaRight || ''}</span>
+            </div>
+            <div class="item-title">${item.title}</div>
+            ${item.desc ? `<div class="item-desc">${item.desc}</div>` : ''}
+            ${item.customHtml || ''}
+          ${tagClose}
+        `;
+      }).join('');
+
+      drawer.scrollTop = 0;
       drawer.classList.add('open');
       backBtn.classList.add('visible');
       topHud.style.opacity = '0';
