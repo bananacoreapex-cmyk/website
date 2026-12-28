@@ -424,147 +424,129 @@
     // 1. 各部屋のコンテンツ・リンクデータ定義
     // ==========================================
     const ROOM_DATA = {
-      foyer: {
-        en: '1F FOYER / INFORMATION',
-        jp: '応接ロビー（案内・評価基準）',
-        color: '#ef4444',
-        hex: 0xef4444,
-        baseX: -1.45,
-        baseY: -1.05,
-        portal: {
-          href: 'movie.html',
-          title: '🎬 映画論評アーカイブへ直行する',
-          sub: '全270本以上のレビューを作品名・評価別に検索'
-        },
-        items: [
-          {
-            type: 'NOTICE',
-            metaRight: '2026.12 RENEWAL',
-            title: 'BanaCoreApex.Co.Ltd. 新館リニューアル公開',
-            desc: '映画論評アーカイブ（2F 映写室）の移行が完了しました。音響室（音楽評論）は新装準備中です。',
-            href: 'movie.html'
-          },
-          {
-            type: 'RATING GUIDE',
-            metaRight: '独自評価基準',
-            title: '論評内の評価ランク・記号一覧',
-            desc: '',
-            customHtml: `
-              <div class="mini-legend">
-                <div><span class="mark top">★</span>最優秀</div>
-                <div><span class="mark">★★★</span>優秀</div>
-                <div><span class="mark">★★</span>佳作</div>
-                <div><span class="mark">★</span>観る価値有</div>
-                <div><span class="mark">価値無</span>価値が無い作品</div>
-                <div><span class="mark">視聴禁止</span>損した気分になる</div>
-                <div><span class="mark">－</span>革新的・声明</div>
-                <div><span class="mark">＋</span>推薦できる</div>
-              </div>
-            `
-          }
-        ]
+      "foyer": {
+            "en": "1F FOYER / INFORMATION",
+            "jp": "応接ロビー（案内・評価基準）",
+            "color": "#ef4444",
+            "hex": 15680580,
+            "baseX": -1.45,
+            "baseY": -1.05,
+            "portal": {
+                  "href": "movie.html",
+                  "title": "🎬 映画論評アーカイブへ直行する",
+                  "sub": "500本以上のレビューを作品名・評価別に検索"
+            },
+            "items": [
+                  {
+                        "type": "NOTICE",
+                        "metaRight": "2026.12 RENEWAL",
+                        "title": "BanaCoreApex.Co.Ltd. 2026.12.26公開",
+                        "desc": "闇に浮かぶ4部屋の洋館へようこそ。当機関では、270本を超える偏愛と独断に満ちた「映画論評」、音の構造を解剖する「音楽論評」、そして自ら生み出した「オリジナル楽曲」や「ブラウザゲーム」を収蔵・公開しています。各部屋の扉を開き、深夜のアーカイブをお楽しみください。",
+                        "href": "movie.html"
+                  }
+            ]
       },
-      theater: {
-        en: '2F THEATER / FILM CRITIQUE',
-        jp: '映写室（映画評論アーカイブ）',
-        color: '#38bdf8',
-        hex: 0x38bdf8,
-        baseX: -1.45,
-        baseY: 1.0,
-        portal: {
-          href: 'movie.html',
-          title: '🎬 映画論評アーカイブ全目録を開く',
-          sub: '全270作品以上の検索・評価別フィルター・全文閲覧はこちら'
-        },
-        items: [
-          {
-            type: 'PICKUP #e01',
-            metaRight: '★★－ / 所有',
-            title: 'シャイニング（スタンリー・キューブリック監督）',
-            desc: '「この映画は屋敷目線で撮影されているのです。屋敷が人間を支配していく話なんですね。」',
-            href: 'movie.html#e01'
-          },
-          {
-            type: 'PICKUP #e07',
-            metaRight: '★ 最優秀± / レンタル',
-            title: 'エターナル・サンシャイン',
-            desc: '「他人を自分より好きになる瞬間があるのが恋です。その瞬間が持続するのが愛です。」',
-            href: 'movie.html#e07'
-          },
-          {
-            type: 'PICKUP #e100',
-            metaRight: '★ 最優秀± / 映画館鑑賞',
-            title: 'スター・ウォーズ シリーズ連載100回記念論評',
-            desc: 'フォースとダークサイドの精神構造からジョージ・ルーカスの4つの偉業までを徹底考察。',
-            href: 'movie.html#e100'
-          },
-          {
-            type: 'RECENT #e270',
-            metaRight: '★★★－ / 映画館鑑賞',
-            title: '爆弾（最新論評アーカイブ）',
-            desc: '連載最新パートの論評を読む。',
-            href: 'movie.html#e270'
-          }
-        ]
+      "theater": {
+            "en": "2F THEATER / FILM CRITIQUE",
+            "jp": "映写室（映画評論アーカイブ）",
+            "color": "#38bdf8",
+            "hex": 3718648,
+            "baseX": -1.45,
+            "baseY": 1,
+            "portal": {
+                  "href": "movie.html",
+                  "title": "🎬 映画論評アーカイブ全目録を開く",
+                  "sub": "500作品以上の検索・評価別フィルター・全文閲覧はこちら"
+            },
+            "items": [
+                  {
+                        "type": "PICKUP #e01",
+                        "metaRight": "★★－ / 所有",
+                        "title": "シャイニング（スタンリー・キューブリック監督）",
+                        "desc": "「この映画は屋敷目線で撮影されているのです。屋敷が人間を支配していく話なんですね。」",
+                        "href": "movie.html#e01"
+                  },
+                  {
+                        "type": "PICKUP #e07",
+                        "metaRight": "★ 最優秀± / レンタル",
+                        "title": "エターナル・サンシャイン",
+                        "desc": "「他人を自分より好きになる瞬間があるのが恋です。その瞬間が持続するのが愛です。」",
+                        "href": "movie.html#e07"
+                  },
+                  {
+                        "type": "PICKUP #e100",
+                        "metaRight": "★ 最優秀± / 映画館鑑賞",
+                        "title": "スター・ウォーズ シリーズ連載100回記念論評",
+                        "desc": "フォースとダークサイドの精神構造からジョージ・ルーカスの4つの偉業までを徹底考察。",
+                        "href": "movie.html#e100"
+                  },
+                  {
+                        "type": "RECENT #e270",
+                        "metaRight": "★★★－ / 映画館鑑賞",
+                        "title": "爆弾（最新論評アーカイブ）",
+                        "desc": "連載最新パートの論評を読む。",
+                        "href": "movie.html#e270"
+                  }
+            ]
       },
-      sound: {
-        en: '2F SOUND ROOM / MUSIC CRITIQUE',
-        jp: '音響室（音楽評論アーカイブ）',
-        color: '#f59e0b',
-        hex: 0xf59e0b,
-        baseX: 1.45,
-        baseY: 1.0,
-        portal: {
-          href: 'music.html',
-          title: '🎵 音楽論評アーカイブ目録を開く',
-          sub: 'アーティスト名・作品名・形態（アルバム/シングル）別に検索'
-        },
-        items: [
-          {
-            type: 'NEW ARCHIVE',
-            metaRight: 'REBOOT',
-            title: '新・音楽論評アーカイブ始動',
-            desc: '厳選したアルバム・シングルの論評を順次追加していきます。',
-            href: 'music.html'
-          }
-        ]
+      "sound": {
+            "en": "2F SOUND ROOM / MUSIC CRITIQUE",
+            "jp": "音響室（音楽評論アーカイブ）",
+            "color": "#f59e0b",
+            "hex": 16096779,
+            "baseX": 1.45,
+            "baseY": 1,
+            "portal": {
+                  "href": "music.html",
+                  "title": "🎵 音楽論評アーカイブ目録を開く",
+                  "sub": "アーティスト名・作品名・形態（アルバム/シングル）別に検索"
+            },
+            "items": [
+                  {
+                        "type": "NEW ARCHIVE",
+                        "metaRight": "REBOOT",
+                        "title": "新・音楽論評アーカイブ始動",
+                        "desc": "厳選したアルバム・シングルの論評を順次追加していきます。",
+                        "href": "music.html"
+                  }
+            ]
       },
-      playroom: {
-        en: '1F PLAYROOM / MUSIC, SNS & GAMES',
-        jp: '遊戯室（オリジナル楽曲・SNS・自作ゲーム）',
-        color: '#a855f7',
-        hex: 0xa855f7,
-        baseX: 1.45,
-        baseY: -1.05,
-        portal: null,
-        items: [
-          {
-            type: 'ORIGINAL MUSIC',
-            metaRight: 'YOUTUBE CHANNEL',
-            title: 'YouTube チャンネル（自作楽曲アーカイブ）',
-            desc: '自ら作詞・作曲・編曲を手がけたオリジナル楽曲を公開しています。',
-            href: 'https://youtube.com/@mattialikeacatmore2947?si=vIOa6dGqGm5dGw5L',
-            external: true
-          },
-          {
-            type: 'INSTAGRAM',
-            metaRight: '@yusuke.krt',
-            title: 'Instagram 公式アカウント',
-            desc: '日々の記録や制作活動・日常の断片を発信しています。',
-            href: 'https://www.instagram.com/yusuke.krt?fqnt=ZXVxZnZtazZ3OHpr&utm_source=qr',
-            external: true
-          },
-          {
-            type: 'WEB GAME',
-            metaRight: 'BROWSER APP',
-            title: '自作ボードゲーム『西太郎電鉄2』',
-            desc: 'ブラウザでそのまま遊べる物件購入＆カード戦略ボードゲーム。',
-            href: 'https://bananacoreapex-cmyk.github.io/nishitaro-dentetsu2/',
-            external: true
-          }
-        ]
+      "playroom": {
+            "en": "1F PLAYROOM / MUSIC, SNS & GAMES",
+            "jp": "遊戯室（オリジナル楽曲・SNS・自作ゲーム）",
+            "color": "#a855f7",
+            "hex": 11032055,
+            "baseX": 1.45,
+            "baseY": -1.05,
+            "portal": null,
+            "items": [
+                  {
+                        "type": "ORIGINAL MUSIC",
+                        "metaRight": "YOUTUBE CHANNEL",
+                        "title": "YouTube チャンネル（自作楽曲アーカイブ）",
+                        "desc": "自ら作詞・作曲・編曲を手がけたオリジナル楽曲を公開しています。",
+                        "href": "https://youtube.com/@mattialikeacatmore2947?si=vIOa6dGqGm5dGw5L",
+                        "external": true
+                  },
+                  {
+                        "type": "INSTAGRAM",
+                        "metaRight": "@yusuke.krt",
+                        "title": "Instagram 公式アカウント",
+                        "desc": "日々の記録や制作活動・日常の断片を発信しています。",
+                        "href": "https://www.instagram.com/yusuke.krt?fqnt=ZXVxZnZtazZ3OHpr&utm_source=qr",
+                        "external": true
+                  },
+                  {
+                        "type": "WEB GAME",
+                        "metaRight": "BROWSER APP",
+                        "title": "自作ボードゲーム『西太郎電鉄2』",
+                        "desc": "ブラウザでそのまま遊べる物件購入＆カード戦略ボードゲーム。",
+                        "href": "https://bananacoreapex-cmyk.github.io/nishitaro-dentetsu2/",
+                        "external": true
+                  }
+            ]
       }
-    };
+};
 
     // ==========================================
     // 2. Three.js モダンホラー館の構築
