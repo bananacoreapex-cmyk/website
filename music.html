@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SOUND ARCHIVE | BanaCoreApe.Co.Ltd.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #050507;
+      --bg-surface: #0e1017;
+      --bg-card: rgba(18, 21, 30, 0.85);
+      --text-main: #eceef2;
+      --text-sub: #cbd5e1;
+      --text-dim: #8a8f9d;
+      --accent-sound: #f59e0b;
+      --accent-single: #38bdf8;
+      --border: rgba(255, 255, 255, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      background-image: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.09) 0%, transparent 55%);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      line-height: 1.75;
+      min-height: 100dvh;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 上部スティッキーヘッダー */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(5, 5, 7, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      transition: background 0.2s ease;
+    }
+
+    .back-link:active {
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    .header-title-wrap {
+      text-align: right;
+    }
+
+    .header-kicker {
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      color: var(--accent-sound);
+    }
+
+    .header-title {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    /* メインコンテナ */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 16px 0;
+    }
+
+    /* 検索＆フィルターコントロール */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.25s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-sound);
+    }
+
+    .sort-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 10px;
+      color: var(--text-sub);
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--accent-sound);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    /* 音楽論評カードリスト */
+    .music-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .music-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.25s ease;
+    }
+
+    .music-card.expanded {
+      border-color: rgba(245, 158, 11, 0.5);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .card-header {
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .card-header:active {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .entry-id {
+      font-family: 'Cinzel', serif;
+      color: var(--text-dim);
+      font-size: 0.7rem;
+    }
+
+    .format-badge {
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent-sound);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .format-badge.single {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-single);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .release-year {
+      font-family: 'Cinzel', serif;
+      color: var(--text-sub);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+    }
+
+    .artist-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-sound);
+      letter-spacing: 0.04em;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .work-title {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1.04rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .toggle-icon {
+      color: var(--accent-sound);
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      margin-top: 3px;
+      transition: transform 0.25s ease;
+    }
+
+    .music-card.expanded .toggle-icon {
+      transform: rotate(180deg);
+    }
+
+    /* 論評本文エリア */
+    .card-body {
+      display: none;
+      padding: 16px 18px 22px;
+      border-top: 1px solid var(--border);
+      background: rgba(8, 10, 15, 0.65);
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      line-height: 1.9;
+      word-break: break-word;
+    }
+
+    .music-card.expanded .card-body {
+      display: block;
+    }
+
+    .card-body p {
+      margin-bottom: 1em;
+    }
+
+    .card-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-body u {
+      text-decoration-color: var(--accent-sound);
+      text-underline-offset: 3px;
+    }
+
+    .card-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.8rem;
+    }
+
+    .card-body th,
+    .card-body td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .card-body th {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--accent-sound);
+    }
+
+    /* トップへ戻るフローティングボタン */
+    .scroll-top-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 25;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 18, 26, 0.9);
+      border: 1px solid var(--accent-sound);
+      color: var(--accent-sound);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+    }
+
+    .scroll-top-btn.show {
+      display: flex;
+    }
+
+    .loading-msg {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="back-link">← 館へ戻る</a>
+      <div class="header-title-wrap">
+        <p class="header-kicker">2F SOUND ROOM ARCHIVE</p>
+        <h1 class="header-title">音響室・音楽論評目録</h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 検索・並び替え・絞り込み -->
+    <section class="controls" aria-label="検索と絞り込み">
+      <div class="search-row">
+        <input type="search" id="searchInput" class="search-input" placeholder="アーティスト名・作品名・キーワードで検索..." />
+        <select id="sortSelect" class="sort-select" aria-label="並び順">
+          <option value="desc">新しい順</option>
+          <option value="asc">連載順 (m01〜)</option>
+          <option value="year_desc">公開年 新しい順</option>
+          <option value="artist">アーティスト名順</option>
+        </select>
+      </div>
+
+      <div class="filter-chips" id="filterChips">
+        <button class="chip active" data-filter="all">すべて</button>
+        <button class="chip" data-filter="アルバム">アルバム</button>
+        <button class="chip" data-filter="シングル">シングル</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="countText">読み込み中...</span>
+      <span>タップで論評を開閉</span>
+    </div>
+
+    <div class="music-list" id="musicList">
+      <div class="loading-msg">音響室のレコードを読み込んでいます...</div>
+    </div>
+  </main>
+
+  <button class="scroll-top-btn" id="scrollTopBtn" aria-label="一番上へ戻る">↑</button>
+
+  <script>
+    let allMusic = [];
+    let currentFilter = 'all';
+    let currentQuery = '';
+    let currentSort = 'desc';
+
+    const musicListEl = document.getElementById('musicList');
+    const countTextEl = document.getElementById('countText');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const filterChips = document.querySelectorAll('.chip');
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderMusic(targetHashId = null) {
+      const q = currentQuery.toLowerCase().trim();
+
+      let filtered = allMusic.filter(m => {
+        if (currentFilter !== 'all' && m.format !== currentFilter) return false;
+
+        if (q) {
+          const plainBody = (m.contentHtml || '').replace(/<[^>]+>/g, '');
+          const haystack = `${m.artist} ${m.title} ${m.year} ${m.format} ${m.id} ${plainBody}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (currentSort === 'desc') {
+        filtered.sort((a, b) => b.index - a.index);
+      } else if (currentSort === 'asc') {
+        filtered.sort((a, b) => a.index - b.index);
+      } else if (currentSort === 'year_desc') {
+        filtered.sort((a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0) || b.index - a.index);
+      } else if (currentSort === 'artist') {
+        filtered.sort((a, b) => (a.artist || '').localeCompare(b.artist || '', 'ja') || a.index - b.index);
+      }
+
+      countTextEl.textContent = `全 ${allMusic.length} 作品中 ${filtered.length} 作品を表示`;
+
+      if (filtered.length === 0) {
+        if (allMusic.length === 0) {
+          musicListEl.innerHTML = '<div class="loading-msg">現在アーカイブ準備中です。<br>music-editor.html で記事を追加するとここに表示されます。</div>';
+        } else {
+          musicListEl.innerHTML = '<div class="loading-msg">条件に一致する音楽論評が見つかりませんでした。</div>';
+        }
+        return;
+      }
+
+      musicListEl.innerHTML = filtered.map(m => {
+        const formatClass = m.format === 'シングル' ? 'format-badge single' : 'format-badge';
+        const shouldExpand = targetHashId && m.id === targetHashId;
+        const yearDisplay = m.year ? `${escapeHtml(m.year)}年` : '';
+
+        return `
+          <article class="music-card ${shouldExpand ? 'expanded' : ''}" id="card-${m.index}" data-id="${escapeHtml(m.id)}">
+            <div class="card-header" onclick="toggleCard(this.parentElement)">
+              <div class="card-meta-row">
+                <div class="meta-left">
+                  <span class="entry-id">#${escapeHtml(m.id)}</span>
+                  <span class="${formatClass}">${escapeHtml(m.format || 'アルバム')}</span>
+                </div>
+                <span class="release-year">${yearDisplay}</span>
+              </div>
+              <div class="artist-name">${escapeHtml(m.artist)}</div>
+              <div class="card-title-row">
+                <h2 class="work-title">${escapeHtml(m.title)}</h2>
+                <span class="toggle-icon">▼</span>
+              </div>
+            </div>
+            <div class="card-body">
+              ${m.contentHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (targetHashId) {
+        const targetEl = document.querySelector(`.music-card[data-id="${targetHashId}"]`);
+        if (targetEl) {
+          setTimeout(() => targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+      }
+    }
+
+    function toggleCard(cardEl) {
+      cardEl.classList.toggle('expanded');
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      currentQuery = e.target.value;
+      renderMusic();
+    });
+
+    sortSelect.addEventListener('change', (e) => {
+      currentSort = e.target.value;
+      renderMusic();
+    });
+
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        filterChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentFilter = chip.dataset.filter;
+        renderMusic();
+      });
+    });
+
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+    window.addEventListener('scroll', () => {
+      scrollTopBtn.classList.toggle('show', window.scrollY > 400);
+    }, { passive: true });
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    async function init() {
+      try {
+        const res = await fetch('music.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        allMusic = await res.json();
+
+        const hashId = location.hash ? location.hash.replace('#', '').trim() : null;
+        if (hashId) {
+          currentSort = 'asc';
+          sortSelect.value = 'asc';
+        }
+        renderMusic(hashId);
+      } catch (err) {
+        musicListEl.innerHTML = `<div class="loading-msg">music.json の読み込みに失敗しました。<br>GitHub Pages上で開いているか確認してください。</div>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

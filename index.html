@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BanaCoreApe.Co.Ltd.</title>
+  <title>BanaCoreApex.Co.Ltd.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@1,600&family=Noto+Sans+JP:wght@300;400;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@
       cursor: pointer;
     }
 
-    /* コーポレートロゴ風ヘッダー（BanaCoreApe.Co.Ltd.） */
+    /* コーポレートロゴ風ヘッダー（BanaCoreApex.Co.Ltd.） */
     .top-hud {
       position: fixed;
       top: 0;
@@ -381,7 +381,7 @@
         <line x1="28" y1="31.5" x2="28" y2="35" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
       </svg>
       <div class="corp-wordmark-wrap">
-        <h1 class="corp-name">BanaCoreApe<span class="corp-suffix">.Co.Ltd.</span></h1>
+        <h1 class="corp-name">BanaCoreApex<span class="corp-suffix">.Co.Ltd.</span></h1>
         <p class="corp-subline">CINEMA &bull; SOUND &bull; LUDIC ARCHIVE</p>
       </div>
     </div>
@@ -440,7 +440,7 @@
           {
             type: 'NOTICE',
             metaRight: '2026.12 RENEWAL',
-            title: 'BanaCoreApe.Co.Ltd. 新館リニューアル公開',
+            title: 'BanaCoreApex.Co.Ltd. 新館リニューアル公開',
             desc: '映画論評アーカイブ（2F 映写室）の移行が完了しました。音響室（音楽評論）は新装準備中です。',
             href: 'movie.html'
           },
@@ -509,19 +509,23 @@
       },
       sound: {
         en: '2F SOUND ROOM / MUSIC CRITIQUE',
-        jp: '音響室（音楽評論・新装準備中）',
+        jp: '音響室（音楽評論アーカイブ）',
         color: '#f59e0b',
         hex: 0xf59e0b,
         baseX: 1.45,
         baseY: 1.0,
-        portal: null,
+        portal: {
+          href: 'music.html',
+          title: '🎵 音楽論評アーカイブ目録を開く',
+          sub: 'アーティスト名・作品名・形態（アルバム/シングル）別に検索'
+        },
         items: [
           {
-            type: 'UNDER CONSTRUCTION',
-            metaRight: 'COMING SOON',
-            title: '音楽論評アーカイブ 再構築中',
-            desc: '旧アーカイブを刷新し、新しい切り口での音楽レビュー・楽曲考察ページとして準備を進めています。',
-            href: null
+            type: 'NEW ARCHIVE',
+            metaRight: 'REBOOT',
+            title: '新・音楽論評アーカイブ始動',
+            desc: '厳選したアルバム・シングルの論評を順次追加していきます。',
+            href: 'music.html'
           }
         ]
       },
